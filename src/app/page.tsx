@@ -1,5 +1,15 @@
+import "./styles/home.css";
+
 export default function Home() {
   return (
-    <h1></h1>
+    <div className="container">
+      <h1>
+        Welcome to Blackjack!
+      </h1>
+      <div className="buttons">
+        <a href="/play">Play</a>
+        <a href="/rules">Rules</a>
+      </div>
+    </div>
   )
 }
