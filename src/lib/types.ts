@@ -1,9 +1,9 @@
 type Suit = "hearts" | "spades" | "diamonds" | "clubs";
-type Rank = "K" | "Q" | "J" | "A"
+type Rank = "king" | "queen" | "jack" | "ace"
   | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10";
 
 export const SUITS: Suit[] = ["hearts", "spades", "diamonds", "clubs"];
-export const RANKS: Rank[] = ["K", "Q", "J", "A", "2", "3", "4",
+export const RANKS: Rank[] = ["king", "queen", "jack", "ace", "2", "3", "4",
   "5", "6", "7", "8", "9", "10"];
 
 export type Card = {
