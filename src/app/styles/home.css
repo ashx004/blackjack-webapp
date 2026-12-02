@@ -1,4 +1,24 @@
 .container {
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
+    min-height: 50vh;
+}
+
+.header {
+    font-size: 50;
+    align-items: center;
+}
+
+.links {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.links a:hover {
+    text-decoration: underline;
 }

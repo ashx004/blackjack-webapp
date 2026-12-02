@@ -3,7 +3,7 @@ import Player from "../lib/player";
 import '../app/styles/player-view.css';
 
 export default function PlayerView({ player }: { player: Player }) {
-  const hand = player.getHand();
+  const hand = player.hand;
   const name = player.name;
   const bet = player.bet;
 

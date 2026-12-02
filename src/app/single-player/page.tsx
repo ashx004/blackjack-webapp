@@ -1,29 +1,67 @@
 "use client";
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Deck from '@/src/lib/deck';
-import Player from '@/src/lib/player';
-import PlayingCard from '@/src/components/PlayingCard';
+import Player, { Hand } from '@/src/lib/player';
+import { hasBust, hasNaturalBlackjack, getHandScore } from '@/src/lib/game';
+import '../styles/single-player.css';
+import PlayerView from '@/src/components/PlayerView';
 
 export default function SinglePlayer() {
+  const [playerHand, setPlayerHand] = useState<Hand>([]);
+  const [dealerHand, setDealerHand] = useState<Hand>([]);
+  const [name, setName] = useState("");
   const [bet, setBet] = useState(0);
-  const [phase, setPhase] = useState("bet");
   const [playerAction, setPlayerAction] = useState(undefined);
+  const [phase, setPhase] = useState<
+    "bet" | "player" | "dealer" | "end"
+    >("bet");
+  const deck = useRef(new Deck());
 
-  const player = new Player();
-  const dealer = new Player();
-  const deck = new Deck();
+  function startRound() {
 
-  function dealCards(player: Player, dealer: Player) {
-    for (let i = 0; i < 2; i++) {
-      const card = deck.drawCard();
-      if (card !== undefined) player.draw(card);
-    }
   }
 
+  // event handlers
+  const handleHit = () => {
+
+  }
+
+  const handleStand = () => {
+
+  }
+
+  const handleDoubleDown = () => {
+
+  }
+
+  const handleSplit = () => {
+
+  }
 
   return (
-    <div>
-      This is single player page
-    </div>
+    <>
+      {phase === "bet" && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            startRound();
+          }}
+        >
+          <label htmlFor="bet">Bet amount</label>
+
+          <input
+            id="bet"
+            type="number"
+            min="1"
+            value={bet}
+            onChange={(event) => setBet(Number(event.target.value))}
+          />
+
+          <button type="submit" disabled={bet <= 0}>
+            Place bet and deal
+          </button>
+        </form>
+      )}
+    </>
   )
 }
