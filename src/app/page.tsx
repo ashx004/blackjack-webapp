@@ -10,8 +10,7 @@ export default function Home() {
         <PlayingCard rank="2" suit="hearts"/>
       </h1>
       <div className="buttons">
-        <Link href="/">Play</Link>
-        <Link href="/">Play</Link>
+        <Link href="/single-player">Play a single-player game of Blackjack</Link>
       </div>
     </div>
   )

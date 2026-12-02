@@ -1,6 +1,6 @@
 import Card, { RANKS, SUITS } from "./card";
 
-export class Deck {
+export default class Deck {
   private cards: Card[];
 
   constructor() {
@@ -11,6 +11,7 @@ export class Deck {
         this.cards.push(card);
       }
     }
+    this.shuffle();
   }
 
   // fisher yates shuffle algorithm

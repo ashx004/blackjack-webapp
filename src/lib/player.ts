@@ -49,4 +49,8 @@ export default class Player {
       && this.hand.some(card => ["10", "king", "queen", "jack"]
         .includes(card.rank));
   }
+
+  draw(card: Card): void {
+    this.hand.push(card);
+  }
 }
