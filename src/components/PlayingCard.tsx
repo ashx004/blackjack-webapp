@@ -1,13 +1,13 @@
-import { Card } from '@/src/lib/types';
+import Card from '../lib/card';
 import Image from 'next/image';
 
-export default function PlayingCard({ card }: { card: Card }) {
-  const imagePath = `/card-svgs/${card.rank}_of_${card.suit}.svg`;
+export default function PlayingCard({ rank, suit }: Card) {
+  const imagePath = `/card-svgs/${rank}_of_${suit}.svg`;
   return (
     <div className="container">
       <Image
         src={imagePath}
-        alt={imagePath}
+        alt=""
         width={100}
         height={100}
       />

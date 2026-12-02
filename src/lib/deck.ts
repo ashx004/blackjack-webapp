@@ -1,27 +1,27 @@
-import { Card, RANKS, SUITS } from './types';
+import Card, { RANKS, SUITS } from "./card";
 
-export default class Deck {
-  private cards: Card[] = [];
+export class Deck {
+  private cards: Card[];
 
   constructor() {
-    this.fillDeck();
+    this.cards = [];
+    for (const suit of SUITS) {
+      for (const rank of RANKS) {
+        const card = { rank: rank, suit: suit };
+        this.cards.push(card);
+      }
+    }
   }
 
-  fillDeck(): void {
-    this.cards = SUITS.flatMap(suit => RANKS.map(rank => ({ suit, rank })));
-  }
-
-  /*
-  * Fisher-Yates shuffle algorithm
-  */
-  shuffleDeck(): void {
-    for (let i = this.cards.length - 1; i > 0; i--) {
+  // fisher yates shuffle algorithm
+  shuffle(): void {
+    for (let i = this.cards.length - 1; i < 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
     }
   }
 
-  drawCard(): Card | null {
-    return this.cards.pop() ?? null;
+  drawCard(): Card | undefined {
+    return this.cards.pop();
   }
 }

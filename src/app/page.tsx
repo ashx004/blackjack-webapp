@@ -1,14 +1,17 @@
 import "./styles/home.css";
+import PlayingCard from "../components/PlayingCard";
+import Link from "next/link";
 
 export default function Home() {
   return (
     <div className="container">
       <h1>
         Welcome to Blackjack!
+        <PlayingCard rank="2" suit="hearts"/>
       </h1>
       <div className="buttons">
-        <a href="/play">Play</a>
-        <a href="/rules">Rules</a>
+        <Link href="/">Play</Link>
+        <Link href="/">Play</Link>
       </div>
     </div>
   )
