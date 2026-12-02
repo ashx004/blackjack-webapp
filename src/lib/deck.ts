@@ -11,7 +11,6 @@ export default class Deck {
         this.cards.push(card);
       }
     }
-    this.shuffle();
   }
 
   // fisher yates shuffle algorithm
