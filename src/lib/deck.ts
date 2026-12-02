@@ -16,7 +16,7 @@ export default class Deck {
 
   // fisher yates shuffle algorithm
   shuffle(): void {
-    for (let i = this.cards.length - 1; i < 0; i--) {
+    for (let i = this.cards.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
     }
