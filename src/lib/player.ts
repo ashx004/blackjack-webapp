@@ -3,10 +3,20 @@ import Card from "./card";
 type Hand = Card[];
 
 export default class Player {
-  private hand: Card[] = [];
-  private bet: number = 0;
+  private hand: Hand = [];
+  bet: number;
+  name: string;
   hasBust: boolean = false;
   hasNaturalBlackjack: boolean = false
+
+  constructor(name: string, bet: number) {
+    this.name = name;
+    this.bet = bet;
+  }
+
+  getHand(): Hand {
+    return [...this.hand];
+  }
 
   handScore(hand: Hand): number {
     let score: number = 0;

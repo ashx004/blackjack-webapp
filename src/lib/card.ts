@@ -9,6 +9,8 @@ export const RANKS: Rank[] = ["king", "queen", "jack", "ace",
 type Card = {
   rank: Rank;
   suit: Suit;
+  // the dealer's second card is hidden from the players until the end or if natural blackjack happens
+  isHole?: boolean;
 };
 
 export default Card;
