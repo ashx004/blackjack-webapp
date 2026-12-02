@@ -18,11 +18,11 @@ export default class Player {
     return [...this.hand];
   }
 
-  handScore(hand: Hand): number {
+  handScore(): number {
     let score: number = 0;
     let aces: number = 0;
 
-    for (const card of hand) {
+    for (const card of this.hand) {
       switch (card.rank) {
         // 10 value cards
         case "queen":
@@ -50,7 +50,7 @@ export default class Player {
   }
 
   checkHasBusted(): boolean {
-    const score = this.handScore(this.hand);
+    const score = this.handScore();
     return score <= 21;
   }
 
