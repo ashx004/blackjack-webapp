@@ -9,13 +9,14 @@ export default function PlayingCard({ rank, suit, isHole }: Card) {
   else imagePath = `/card-svgs/${rank}_of_${suit}.svg`;
 
   return (
-    <div className="container">
+    <>
       <Image
+        className="h-auto w-auto"
         src={imagePath}
         alt=""
-        width={100}
-        height={100}
+        width={80}
+        height={80}
       />
-    </div>
+    </>
   )
 }

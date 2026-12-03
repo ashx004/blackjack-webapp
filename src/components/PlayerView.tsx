@@ -1,5 +1,6 @@
 import PlayingCard from "./PlayingCard";
 import { Hand } from "../lib/player";
+import { getHandScore } from "../lib/game";
 import '../app/styles/player-view.css';
 
 type PlayerViewProps = {
@@ -18,6 +19,7 @@ export default function PlayerView({ name, hand, bet, isDealer}: PlayerViewProps
         {!isDealer &&
           <h1>Bet: {bet}</h1>
         }
+        <h1>Hand score: {getHandScore(hand)}</h1>
       </div>
       <div className="cards">
         {hand.map((card, index) => (
