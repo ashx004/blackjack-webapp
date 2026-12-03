@@ -1,11 +1,8 @@
 // useful functions and types for game states and rules
 import { Hand } from "./player";
 
-type Phase = "bet" | "player" | "dealer" | "end";
-
-// TODO: splitting
-// undefined represents player has not taken an action yet
-type PlayerAction = "hit" | "doubleDown" | "stand" | undefined;
+// FSM states for the game loop
+export type Phase = "bet" | "player" | "dealer" | "end";
 
 export function getHandScore(hand: Hand): number {
   let score = 0;
@@ -39,7 +36,7 @@ export function getHandScore(hand: Hand): number {
 
 // a hand has busted if its score exceeds 21
 export function hasBust(hand: Hand): boolean {
-  return getHandScore(hand) <= 21;
+  return getHandScore(hand) >= 21;
 }
 
 // a hand is a natural blackjack if on the initial draw it contains an ace and a 10-value card
