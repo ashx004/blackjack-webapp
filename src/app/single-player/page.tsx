@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Deck from '@/src/lib/deck';
 import { Hand } from '@/src/lib/player';
 import { hasBust, hasNaturalBlackjack, getHandScore, Phase } from '@/src/lib/game';
@@ -23,56 +23,58 @@ export default function SinglePlayer() {
   // state of the deck does not matter for the page view
   const deck = useRef<Deck | null>(null);
 
-  // shuffling deck on mount so shuffles do not occur on every re-render
-  useEffect(() => {
-    if (!deck.current) deck.current = new Deck();
-    deck.current.shuffle();
-  }, []);
-
   const handleRoundStart = () => {
-    console.log(name, bet);
     // transition to player turn
     setPhase("player");
+    let newPlayerHand = [...playerHand];
+    let newDealerHand = [...dealerHand];
     for (let i = 1; i <= 2; i++) {
       const playerCard = deck.current?.drawCard();
-      if (playerCard) setPlayerHand([...playerHand, playerCard]);
+      if (playerCard) newPlayerHand = [...newPlayerHand, playerCard];
 
       const dealerCard = deck.current?.drawCard();
       if (dealerCard) {
         // second card dealt for dealer is the hole card
         if (i === 2) dealerCard.isHole = true;
-        setDealerHand([...dealerHand, dealerCard]);
+        newDealerHand = [...newDealerHand, dealerCard];
       }
 
+      setPlayerHand(newPlayerHand);
+      setDealerHand(newDealerHand);
       setPlayerHasNatBlackjack(hasNaturalBlackjack(playerHand));
       setDealerHasNatBlackjack(hasNaturalBlackjack(dealerHand));
     }
   }
 
   const handleHit = () => {
+    let newHand = [...playerHand];
     const newCard = deck.current?.drawCard();
-    if (newCard) setPlayerHand([...playerHand, newCard]);
-    if (hasBust(playerHand)) {
+    if (newCard) newHand = [...newHand, newCard];
+
+    if (hasBust(newHand)) {
       setPlayerBust(true);
-      handleStand();
+      setPhase("dealer");
     }
+    setPlayerHand(newHand);
   }
 
-  const dealerHit = () => {
-    const newCard = deck.current?.drawCard();
-    if (newCard) setDealerHand([...dealerHand, newCard]);
-    if (hasBust(dealerHand)) {
-      setDealerBust(true);
-      handleStand();
+  const dealerTurn = useCallback(() => {
+    let newHand = [...dealerHand];
+    // "flipping" hole card
+    newHand[1].isHole = true;
+    // dealer must draw until they hit at least 17
+    while (getHandScore(newHand) < 17) {
+      const newCard = deck.current?.drawCard();
+      if (newCard) newHand = [...newHand, newCard];
     }
-  }
+
+    if (hasBust(newHand)) setDealerBust(true);
+    setDealerHand(newHand);
+    setPhase("end");
+  },  [dealerHand]);
 
   const handleStand = () => {
     setPhase("dealer");
-  }
-
-  const handleDealerStand = () => {
-    setPhase("end");
   }
 
   const handleDoubleDown = () => {
@@ -87,7 +89,23 @@ export default function SinglePlayer() {
   }
 
   // TODO: implement this (after core gameplay)
-  const handleSplit = () => {}
+  const handleSplit = () => { }
+
+  // create and shuffle deck on mount
+  // prevents nextjs freaking out about Math.random() call in shuffle
+  useEffect(() => {
+      if (!deck.current) deck.current = new Deck();
+      deck.current.shuffle();
+    }, []);
+
+  // work done in dealer and end phase
+  // useEffect is better because the dealer's turn and endgame
+  // should play without user input
+  useEffect(() => {
+    if (phase === "dealer") dealerTurn();
+    if (phase === "end") handleEnd();
+    else return;
+  }, [phase, dealerTurn, handleEnd]);
 
   return (
     <div className="container">
@@ -119,14 +137,18 @@ export default function SinglePlayer() {
       {phase !== "bet" &&
         <div className="card-container">
           <PlayerView name={"Dealer"} hand={dealerHand} bet={0} isDealer={true} />
-          <div className="buttons">
-            <button onClick={handleHit}>Hit</button>
-            <button onClick={handleDoubleDown}>Double down</button>
-            <button onClick={handleSplit}>Split</button>
-            <button onClick={handleStand}>Stand</button>
-          </div>
+          {/* render buttons only if its the players turn */}
+          {phase === "player" && !playerBust &&
+            <div className="buttons">
+              <button onClick={handleHit}>Hit</button>
+              <button onClick={handleDoubleDown}>Double down</button>
+              <button onClick={handleSplit}>Split</button>
+              <button onClick={handleStand}>Stand</button>
+            </div>
+          }
           <PlayerView name={name} hand={playerHand} bet={Number(bet)} />
-          <p>Hand score: {getHandScore(playerHand)}</p>
+          {/* phase === "dealer" && dealerTurn()
+          */}
         </div>
       }
     </div>
