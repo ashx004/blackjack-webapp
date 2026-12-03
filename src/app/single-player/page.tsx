@@ -60,8 +60,9 @@ export default function SinglePlayer() {
 
   const dealerTurn = useCallback(() => {
     let newHand = [...dealerHand];
-    // "flipping" hole card
-    newHand[1].isHole = true;
+    // "flipping" hole card to reveal its normal image
+    // will be flipped on state rerendering the page
+    newHand[1].isHole = false;
     // dealer must draw until they hit at least 17
     while (getHandScore(newHand) < 17) {
       const newCard = deck.current?.drawCard();
@@ -85,7 +86,6 @@ export default function SinglePlayer() {
   }
 
   const handleEnd = () => {
-
   }
 
   // TODO: implement this (after core gameplay)
