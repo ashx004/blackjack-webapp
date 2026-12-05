@@ -36,12 +36,12 @@ export function getHandScore(hand: Hand): number {
 
 // a hand has busted if its score exceeds 21
 export function hasBust(hand: Hand): boolean {
-  return getHandScore(hand) >= 21;
+  return getHandScore(hand) > 21;
 }
 
 // a hand is a natural blackjack if on the initial draw it contains an ace and a 10-value card
 export function hasNaturalBlackjack(hand: Hand): boolean {
-  return hand.some(card => card.rank === "ace") &&
+  return hand.length === 2 && hand.some(card => card.rank === "ace") &&
     // all these cards are of value 10
     hand.some(card => ["10", "queen", "king", "jack"].includes(card.rank));
 }
