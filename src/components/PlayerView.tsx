@@ -17,9 +17,11 @@ export default function PlayerView({ name, hand, bet, isDealer}: PlayerViewProps
         <h1>Name: {name}</h1>
         {/* dealer should not have a bet displayed */}
         {!isDealer &&
-          <h1>Bet: {bet}</h1>
+          <>
+            <h1>Bet: {bet}</h1>
+            <h1>Hand score: {getHandScore(hand)}</h1>
+          </>
         }
-        <h1>Hand score: {getHandScore(hand)}</h1>
       </div>
       <div className="cards">
         {hand.map((card, index) => (
