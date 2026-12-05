@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useRef } from 'react';
 import Deck from '@/src/lib/deck';
 import { Hand } from '@/src/lib/player';
 import { hasBust, hasNaturalBlackjack, getHandScore, Phase } from '@/src/lib/game';
@@ -10,147 +10,212 @@ import PlayerView from '@/src/components/PlayerView';
 export default function SinglePlayer() {
   const [playerHand, setPlayerHand] = useState<Hand>([]);
   const [dealerHand, setDealerHand] = useState<Hand>([]);
-  const [bet, setBet] = useState<number | "">('');
-  const [balance, setBalance] = useState(100);
-  const [payout, setPayout] = useState(0);
+  const [bet, setBet] = useState(0);
+  const [betInput, setBetInput] = useState(0);
   const [name, setName] = useState("");
+  const [nameInput, setNameInput] = useState("");
+  const [balance, setBalance] = useState(100);
   const [phase, setPhase] = useState<Phase>("bet");
-  // game state flags
-  const [playerBust, setPlayerBust] = useState(false);
-  const [dealerBust, setDealerBust] = useState(false);
-  const [playerHasNatBlackjack, setPlayerHasNatBlackjack] = useState(false);
-  const [dealerHasNatBlackjack, setDealerHasNatBlackjack] = useState(false);
   // state of the deck does not matter for the page view
-  const deck = useRef<Deck | null>(null);
+  const deck = useRef<Deck>(new Deck());
 
-  const handleRoundStart = () => {
-    // transition to player turn
-    setPhase("player");
+  function deal() {
+    // ensure deck is properly created
+    if (!deck.current) deck.current = new Deck();
+    deck.current.shuffle();
     let newPlayerHand = [...playerHand];
     let newDealerHand = [...dealerHand];
+
     for (let i = 1; i <= 2; i++) {
       const playerCard = deck.current?.drawCard();
       if (playerCard) newPlayerHand = [...newPlayerHand, playerCard];
 
       const dealerCard = deck.current?.drawCard();
       if (dealerCard) {
-        // second card dealt for dealer is the hole card
-        if (i === 2) dealerCard.isHole = true;
+        //  the second dealer card is the face down hole
+        if (i == 2) dealerCard.isHole = true;
         newDealerHand = [...newDealerHand, dealerCard];
       }
-
-      setPlayerHand(newPlayerHand);
-      setDealerHand(newDealerHand);
-      setPlayerHasNatBlackjack(hasNaturalBlackjack(playerHand));
-      setDealerHasNatBlackjack(hasNaturalBlackjack(dealerHand));
     }
+
+    // checking off of the draw if anyone has natural blackjack
+    if (hasNaturalBlackjack(newPlayerHand)) {
+      setPhase("end");
+    }
+
+    if (hasNaturalBlackjack(newDealerHand)) {
+      newDealerHand[1].isHole = false;
+      setPhase("end")
+    }
+
+    setPlayerHand(newPlayerHand);
+    setDealerHand(newDealerHand);
   }
+
+  // event handlers
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!name) setName(nameInput);
+    setBet(betInput);
+    setPhase("player")
+    setBalance(balance - betInput);
+    deal();
+    setNameInput("");
+    setBetInput(0);
+  };
 
   const handleHit = () => {
     let newHand = [...playerHand];
-    const newCard = deck.current?.drawCard();
-    if (newCard) newHand = [...newHand, newCard];
+    const card = deck.current.drawCard();
+    if (card) newHand = [...newHand, card];
 
     if (hasBust(newHand)) {
-      setPlayerBust(true);
-      setPhase("dealer");
+      dealerTurn();
     }
+
     setPlayerHand(newHand);
-  }
-
-  const dealerTurn = useCallback(() => {
-    let newHand = [...dealerHand];
-    // "flipping" hole card to reveal its normal image
-    // will be flipped on state rerendering the page
-    newHand[1].isHole = false;
-    // dealer must draw until they hit at least 17
-    while (getHandScore(newHand) < 17) {
-      const newCard = deck.current?.drawCard();
-      if (newCard) newHand = [...newHand, newCard];
-    }
-
-    if (hasBust(newHand)) setDealerBust(true);
-    setDealerHand(newHand);
-    setPhase("end");
-  },  [dealerHand]);
+  };
 
   const handleStand = () => {
-    setPhase("dealer");
-  }
+    dealerTurn();
+  };
 
   const handleDoubleDown = () => {
-    const newCard = deck.current?.drawCard();
-    if (newCard) setPlayerHand([...playerHand, newCard]);
-    if (bet) setBet(2 * bet);
+    const card = deck.current.drawCard();
+    let newHand = [...playerHand];
+    if (card) newHand = [...playerHand, card];
+    setBet(2 * bet);
+    setPlayerHand(newHand);
     handleStand();
-  }
+  };
 
-  const handleEnd = () => {
-  }
+  const dealerTurn = async () => {
+    let newHand = [...dealerHand];
+    newHand[1].isHole = false;
+    setDealerHand(newHand);
+    // reveal hole card and wait
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
-  // TODO: implement this (after core gameplay)
-  const handleSplit = () => { }
+    while (getHandScore(newHand) < 17) {
+      const card = deck.current.drawCard();
+      if (card) newHand = [...newHand, card];
+      setDealerHand(newHand);
 
-  // create and shuffle deck on mount
-  // prevents nextjs freaking out about Math.random() call in shuffle
-  useEffect(() => {
-      if (!deck.current) deck.current = new Deck();
-      deck.current.shuffle();
-    }, []);
+      // waits between hits to show each card being drawn
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
 
-  // work done in dealer and end phase
-  // useEffect is better because the dealer's turn and endgame
-  // should play without user input
-  useEffect(() => {
-    if (phase === "dealer") dealerTurn();
-    if (phase === "end") handleEnd();
-    else return;
-  }, [phase, dealerTurn, handleEnd]);
+    setPhase("end");
+  };
+
+  const determineWinner = () => {
+    const playerBust = hasBust(playerHand);
+    const playerNatBlackjack = hasNaturalBlackjack(playerHand);
+    const playerScore = getHandScore(playerHand);
+
+    const dealerBust = hasBust(dealerHand);
+    const dealerNatBlackjack = hasNaturalBlackjack(dealerHand);
+    const dealerScore = getHandScore(dealerHand);
+
+    // busting automatically loses the game
+    if (playerBust) {
+      return "Dealer";
+    }
+
+    // natural blackjack checks
+    if (playerNatBlackjack && dealerNatBlackjack) {
+      return "Tie";
+    }
+
+    if (dealerNatBlackjack) {
+      return "Dealer";
+    }
+
+    if (playerNatBlackjack) {
+      return name;
+    }
+
+    // score/dealer bust checks
+    if (dealerBust || playerScore > dealerScore) {
+      return name;
+    }
+
+    if (dealerScore > playerScore) {
+      return "Dealer";
+    }
+
+    return "Tie";
+  };
+
+  const handleRestart = () => {
+    // payout to player to update balance if they won
+    const winner = determineWinner();
+    if (winner === name) {
+      const natBlackjack = hasNaturalBlackjack(playerHand);
+      if (natBlackjack) setBalance(balance + 2.5 * bet);
+      else setBalance(balance + 2 * bet);
+    }
+
+    setPlayerHand([]);
+    setDealerHand([]);
+    deck.current = new Deck();
+    deck.current.shuffle();
+    setPhase("bet");
+    setBet(0);
+    if (balance === 0) setBalance(20);
+  };
+
 
   return (
-    <div className="container">
+    <div className='container'>
+      {/* betting screen */}
       {phase === "bet" &&
         <div className="forms">
-          <form onSubmit={(e) => e.preventDefault()}>
-            <input
-              type="string"
-              value={name}
-              required
-              onChange={(e) => setName(e.target.value === '' ? '': e.target.value)}
-            />
-            <button type="submit">Submit name</button>
+          <form onSubmit={handleFormSubmit}>
+            {!name &&
+              <input
+                type='text'
+                placeholder='Name'
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+              >
+              </input>
+            }
             <input
               type="number"
-              value={bet}
+              placeholder="Bet"
+              value={betInput}
               min={1}
               max={balance}
-              required
-              onChange={(e) => {
-                setBet(e.target.value === '' ? '' : Number(e.target.value));
-                setBalance(balance - Math.floor(Number(bet)));
-              }}
-            />
-            <button type="submit" onClick={handleRoundStart}>Submit bet</button>
+              onChange={(e) => setBetInput(Number(e.target.value))}
+            >
+            </input>
+            <button type="submit">Submit</button>
           </form>
+          <p>Balance: {balance}</p>
         </div>
       }
+      {/* true game screen */}
       {phase !== "bet" &&
-        <div className="card-container">
-          <PlayerView name={"Dealer"} hand={dealerHand} bet={0} isDealer={true} />
-          {/* render buttons only if its the players turn */}
-          {phase === "player" && !playerBust &&
+        <div className="views">
+          <PlayerView name='Dealer' hand={dealerHand} bet={0} isDealer={true} />
+          {/* won't render on dealer turn or at the end of the game */}
+          {phase === "player" &&
             <div className="buttons">
               <button onClick={handleHit}>Hit</button>
-              <button onClick={handleDoubleDown}>Double down</button>
-              <button onClick={handleSplit}>Split</button>
               <button onClick={handleStand}>Stand</button>
+              <button onClick={handleDoubleDown}>Double down</button>
             </div>
           }
-          <PlayerView name={name} hand={playerHand} bet={Number(bet)} />
-          {/* phase === "dealer" && dealerTurn()
-          */}
+          <PlayerView name={name} hand={playerHand} bet={bet} />
+          {phase === "end" &&
+            <>
+            <p>Winner: {determineWinner()}</p>
+            <button onClick={handleRestart}>Play again?</button>
+            </>
+          }
         </div>
       }
-    </div>
+   </div>
   )
 }
