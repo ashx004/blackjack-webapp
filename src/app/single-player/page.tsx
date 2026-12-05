@@ -55,6 +55,10 @@ export default function SinglePlayer() {
   // event handlers
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (nameInput === "Dealer") {
+      alert("Name cannot be dealer. Please enter a different name");
+      return;
+    }
     if (!name) setName(nameInput);
     setBet(betInput);
     setPhase("player")
