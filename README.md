@@ -3,6 +3,7 @@
 Blackjack webapp built using Nextjs for backend, React for front end, Tailwind CSS for styling.
 
 ## To run:
+Make sure you have npm or a similar javascript package manager
 1. Clone the repository
     * ssh: `git clone git@github.com:ashx004/blackjack-webapp.git`
     * http: `git clone https://github.com/ashx004/blackjack-webapp.git`

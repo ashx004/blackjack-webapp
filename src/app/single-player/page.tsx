@@ -70,10 +70,11 @@ export default function SinglePlayer() {
     if (card) newHand = [...newHand, card];
 
     if (hasBust(newHand)) {
-      dealerTurn();
+      setPhase("dealer");
     }
 
     setPlayerHand(newHand);
+    if (phase === "dealer") dealerTurn();
   };
 
   const handleStand = () => {
@@ -155,6 +156,7 @@ export default function SinglePlayer() {
       if (natBlackjack) setBalance(balance + 2.5 * bet);
       else setBalance(balance + 2 * bet);
     }
+    else if (winner === "Tie") setBalance(balance + bet);
 
     setPlayerHand([]);
     setDealerHand([]);
@@ -162,6 +164,7 @@ export default function SinglePlayer() {
     deck.current.shuffle();
     setPhase("bet");
     setBet(0);
+    // give the player some money if they dont have any left so they can still play
     if (balance === 0) setBalance(20);
   };
 
