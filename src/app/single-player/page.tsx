@@ -68,13 +68,14 @@ export default function SinglePlayer() {
     let newHand = [...playerHand];
     const card = deck.current.drawCard();
     if (card) newHand = [...newHand, card];
+    setPlayerHand(newHand);
 
     if (hasBust(newHand)) {
-      setPhase("dealer");
+      const newDealerHand = [...dealerHand];
+      newDealerHand[1].isHole = false;
+      setDealerHand(newDealerHand);
+      setPhase('end');
     }
-
-    setPlayerHand(newHand);
-    if (phase === "dealer") dealerTurn();
   };
 
   const handleStand = () => {
@@ -82,15 +83,27 @@ export default function SinglePlayer() {
   };
 
   const handleDoubleDown = () => {
+    if (playerHand.length > 2) return;
+
     const card = deck.current.drawCard();
     let newHand = [...playerHand];
     if (card) newHand = [...playerHand, card];
+
+    setBalance(balance - bet);
     setBet(2 * bet);
     setPlayerHand(newHand);
-    handleStand();
+
+    if (hasBust(newHand)) {
+      const newDealerHand = [...dealerHand];
+      newDealerHand[1].isHole = false;
+      setDealerHand(newDealerHand);
+      setPhase('end');
+    }
+    else handleStand();
   };
 
   const dealerTurn = async () => {
+    setPhase("dealer");
     let newHand = [...dealerHand];
     newHand[1].isHole = false;
     setDealerHand(newHand);
@@ -207,16 +220,18 @@ export default function SinglePlayer() {
             <div className="buttons">
               <button onClick={handleHit}>Hit</button>
               <button onClick={handleStand}>Stand</button>
-              <button onClick={handleDoubleDown}>Double down</button>
+              {playerHand.length === 2 &&
+                <button onClick={handleDoubleDown}>Double down</button>
+              }
             </div>
           }
-          <PlayerView name={name} hand={playerHand} bet={bet} />
           {phase === "end" &&
             <>
-            <p>Winner: {determineWinner()}</p>
-            <button onClick={handleRestart}>Play again?</button>
+              <p>Winner: {determineWinner()}</p>
+              <button onClick={handleRestart}>Play again?</button>
             </>
           }
+          <PlayerView name={name} hand={playerHand} bet={bet} />
         </div>
       }
    </div>
