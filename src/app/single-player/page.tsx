@@ -38,14 +38,12 @@ export default function SinglePlayer() {
       }
     }
 
-    // checking off of the draw if anyone has natural blackjack
-    if (hasNaturalBlackjack(newPlayerHand)) {
-      setPhase("end");
-    }
+    const playerNaturalBlackjack = hasNaturalBlackjack(newPlayerHand);
+    const dealerNaturalBlackjack = hasNaturalBlackjack(newDealerHand);
 
-    if (hasNaturalBlackjack(newDealerHand)) {
+    if (playerNaturalBlackjack || dealerNaturalBlackjack) {
       newDealerHand[1].isHole = false;
-      setPhase("end")
+      setPhase("end");
     }
 
     setPlayerHand(newPlayerHand);
@@ -59,13 +57,17 @@ export default function SinglePlayer() {
       alert("Name cannot be dealer. Please enter a different name");
       return;
     }
-    if (!name) setName(nameInput);
+
+    if (nameInput.trim().length === 0 || betInput <= 0 || betInput > balance || !Number.isInteger(betInput)) {
+      alert(`Improper inputs! Please input a non-empty name and/or a bet in the range of [1, ${balance}]`);
+      return;
+    }
+
+    if (!name) setName(nameInput.trim());
     setBet(betInput);
     setPhase("player")
     setBalance(balance - betInput);
     deal();
-    setNameInput("");
-    setBetInput(0);
   };
 
   const handleHit = () => {
@@ -88,6 +90,11 @@ export default function SinglePlayer() {
 
   const handleDoubleDown = () => {
     if (playerHand.length > 2) return;
+    // case where the player literally cannot double their bet
+    if (bet > balance) {
+      alert("You do not have enough in your balance to double down");
+      return;
+    }
 
     const card = deck.current.drawCard();
     let newHand = [...playerHand];
@@ -174,6 +181,8 @@ export default function SinglePlayer() {
       else setBalance(balance + 2 * bet);
     }
     else if (winner === "Tie") setBalance(balance + bet);
+    // give the player some money if they dont have any left so they can still play
+    else if (balance === 0) setBalance(20);
 
     setPlayerHand([]);
     setDealerHand([]);
@@ -181,8 +190,6 @@ export default function SinglePlayer() {
     deck.current.shuffle();
     setPhase("bet");
     setBet(0);
-    // give the player some money if they dont have any left so they can still play
-    if (balance === 0) setBalance(20);
   };
 
 
@@ -191,7 +198,7 @@ export default function SinglePlayer() {
       {/* betting screen */}
       {phase === "bet" &&
         <div className="forms">
-          <form onSubmit={handleFormSubmit}>
+          <form onSubmit={handleFormSubmit} noValidate>
             {!name &&
               <input
                 type='text'
@@ -205,8 +212,6 @@ export default function SinglePlayer() {
               type="number"
               placeholder="Bet"
               value={betInput}
-              min={1}
-              max={balance}
               onChange={(e) => setBetInput(Number(e.target.value))}
             >
             </input>
